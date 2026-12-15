@@ -2,7 +2,7 @@
 
 My final project for IMSE 317 (Engineering Probability and Statistics) at UM-Dearborn.
 
-Live site: _link coming once it's deployed_
+Live site: https://engineeringstats.netlify.app
 
 I intern on the software side of a warehouse, and a lot of the everyday questions there turn out to be probability questions. How many cartons do we need to scan before we trust a pallet? Is four mis-picks in one shift bad luck or an actual problem? Why does the scanner keep flagging orders that end up being fine? This page takes each of those, puts it into a model from the course, and lets you move the inputs around to see what happens.
 
