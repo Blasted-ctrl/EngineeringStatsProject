@@ -1,6 +1,304 @@
+:root {
+  --bg: #fafaf9;
+  --card: #ffffff;
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --muted: #57534e;
+  --faint: #78716c;
+  --line: #e7e5e4;
+  --code-bg: #f5f5f4;
+  --teal: #0f766e;
+  --teal-soft: #e3f2ef;
+  --orange: #c2410c;
+  --orange-soft: #fcebe3;
+  --gray: #a8a29e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  background: #fafaf9;
-  color: #1c1917;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+}
+
+/* Header */
+
+.intro h1 {
+  margin: 0 0 16px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.intro p {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+}
+
+/* Cards */
+
+.card {
+  margin-top: 24px;
+  padding: 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.intro + .card {
+  margin-top: 32px;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.card p {
+  margin: 0 0 16px;
+}
+
+.card .tag {
+  margin: 4px 0 20px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.formula {
+  padding: 12px 16px;
+  background: var(--code-bg);
+  border-radius: 8px;
+}
+
+.formula code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Sliders */
+
+.controls {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.slider-head label {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.slider-head output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input[type='range']:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Stat boxes */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.stat-value {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Charts */
+
+.chart {
+  margin: 0;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.card .note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Scanner table */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.counts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.counts caption {
+  margin-bottom: 8px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.counts th,
+.counts td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.counts thead th {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.counts th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+}
+
+.counts .total-row th,
+.counts .total-row td {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.counts .cell-good {
+  background: var(--teal-soft);
+}
+
+.counts .cell-bad {
+  background: var(--orange-soft);
+}
+
+/* Assumptions */
+
+.assumptions {
+  margin: 16px 0 0;
+  padding-left: 20px;
+}
+
+.assumptions li {
+  margin-bottom: 8px;
+}
+
+.assumptions li:last-child {
+  margin-bottom: 0;
+}
+
+/* Footer */
+
+.footer {
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.footer p {
+  margin: 0 0 4px;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 40px 16px 32px;
+  }
+
+  .intro h1 {
+    font-size: 28px;
+  }
+
+  .card {
+    padding: 20px 16px;
+  }
+
+  .formula {
+    padding: 12px;
+  }
+
+  .formula code {
+    font-size: 13px;
+  }
+
+  .counts {
+    font-size: 14px;
+  }
+
+  .counts th,
+  .counts td {
+    padding: 8px 6px;
+  }
 }
