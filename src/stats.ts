@@ -29,8 +29,10 @@ export function hyperMean(N: number, D: number, n: number): number {
 
 export function minScansFor(N: number, D: number, target: number): number | null {
   if (D <= 0) return null;
+  // Small tolerance so a probability that is exactly the target (like 0.9)
+  // still counts when floating point lands a hair under it.
   for (let n = 1; n <= N; n++) {
-    if (hyperCatchProb(N, D, n) >= target) return n;
+    if (hyperCatchProb(N, D, n) >= target - 1e-9) return n;
   }
   return null;
 }

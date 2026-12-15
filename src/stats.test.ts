@@ -63,3 +63,13 @@ describe('exponential', () => {
     expect(expMedian(0.4)).toBeCloseTo(1.73287, 4);
   });
 });
+
+describe('min scans edge cases', () => {
+  it('counts a catch chance that lands exactly on 90%', () => {
+    // Checked with exact fractions in Python: these hit 0.9 exactly.
+    expect(minScansFor(60, 1, 0.9)).toBe(54);
+    expect(minScansFor(40, 2, 0.9)).toBe(27);
+    expect(minScansFor(20, 1, 0.9)).toBe(18);
+    expect(minScansFor(60, 0, 0.9)).toBe(null);
+  });
+});
