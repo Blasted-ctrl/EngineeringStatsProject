@@ -19,17 +19,15 @@ The scanner one was my favorite to work out. With a 95% accurate scanner and a 2
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev
+npm test
 ```
 
-npm test runs a few checks on the math. I compared the expected values against the same formulas in Python.
+`npm test` runs a few checks on the math. I compared the expected values against the same formulas in Python.
 
 ## Deploying
 
-It's a plain Vite + TypeScript site with no backend, so it deploys to Netlify with the settings in netlify.toml (build command npm run build, publish folder dist).
+It's a plain Vite + TypeScript site with no backend, so it deploys to Netlify with the settings in `netlify.toml` (build command `npm run build`, publish folder `dist`).
 
 ## Caveats
 
