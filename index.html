@@ -4,9 +4,328 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Warehouse Order Accuracy Planner</title>
+    <meta
+      name="description"
+      content="Interactive probability models for warehouse order accuracy: pallet audits, mis-picks per shift, scanner flags, and conveyor jams."
+    />
+    <meta name="theme-color" content="#fafaf9" />
   </head>
   <body>
-    <main class="page"></main>
+    <main class="page">
+      <header class="intro">
+        <h1>Warehouse order accuracy planner</h1>
+        <p>
+          Every order that leaves a warehouse goes through a few checks. Someone picks it, a scanner verifies it, and
+          sometimes an auditor pulls cartons off a pallet to spot check. Any of those steps can go wrong, and when they do
+          it's mostly random. I built this page to put actual numbers on that. Move the sliders and everything updates.
+        </p>
+        <p>
+          I work on order verification software at my internship, so these are questions I actually hear on the floor. The
+          inputs below are made up though. Nothing here is fitted to real company data.
+        </p>
+      </header>
+
+      <!-- Section 1: pallet audit -->
+      <section class="card" aria-labelledby="audit-title">
+        <h2 id="audit-title">1. How many cartons should we scan on a pallet audit?</h2>
+        <p class="tag">Hypergeometric distribution · Section 3.5</p>
+        <p>
+          A pallet has N cartons and D of them have the wrong label. The auditor scans n cartons and doesn't put any back.
+          The number of bad cartons found is hypergeometric, because every scan changes what's left on the pallet.
+        </p>
+        <p class="formula"><code>P(X = x) = C(D, x) · C(N − D, n − x) / C(N, n)</code></p>
+        <p>
+          The number I care about most is the chance of catching at least one bad carton, which is 1 − P(X = 0). With the
+          default inputs it's about 43%. That surprised me. Scanning 10 out of 60 cartons feels thorough, and it still
+          misses the problem more often than it catches it.
+        </p>
+
+        <div class="controls">
+          <div class="slider">
+            <div class="slider-head">
+              <label for="audit-pallet">Cartons on the pallet (N)</label>
+              <output id="audit-pallet-value" for="audit-pallet"></output>
+            </div>
+            <input type="range" id="audit-pallet" min="10" max="200" step="1" value="60" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="audit-bad">Mislabeled cartons (D)</label>
+              <output id="audit-bad-value" for="audit-bad"></output>
+            </div>
+            <input type="range" id="audit-bad" min="0" max="20" step="1" value="3" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="audit-scans">Cartons scanned (n)</label>
+              <output id="audit-scans-value" for="audit-scans"></output>
+            </div>
+            <input type="range" id="audit-scans" min="1" max="60" step="1" value="10" />
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="audit-catch"></div>
+            <div class="stat-label">Chance the audit finds at least one</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="audit-mean"></div>
+            <div class="stat-label">Expected bad cartons found</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="audit-min"></div>
+            <div class="stat-label">Scans needed for a 90% catch</div>
+          </div>
+        </div>
+
+        <figure class="chart" id="audit-chart"></figure>
+        <p class="note">
+          If you pretend every scan is independent (binomial with p = D/N), you'd get <span id="audit-approx"></span>. That
+          shortcut is close when n is small compared to N and gets worse as you scan more of the pallet.
+        </p>
+      </section>
+
+      <!-- Section 2: mis-picks per shift -->
+      <section class="card" aria-labelledby="shift-title">
+        <h2 id="shift-title">2. How many mis-picks will one shift have?</h2>
+        <p class="tag">Binomial distribution, expected value and variance · Sections 3.3, 3.4</p>
+        <p>
+          Say a shift ships n orders and each one has the same small chance p of being picked wrong, independent of the
+          others. The number of mis-picks is binomial.
+        </p>
+        <p class="formula">
+          <code>P(X = k) = C(n, k) · p^k · (1 − p)^(n − k)      E(X) = np      V(X) = np(1 − p)</code>
+        </p>
+        <p>
+          The k slider is the point where a supervisor would want to hear about it. Orange bars are the shifts that cross
+          that line. At 400 orders and a 0.5% error rate the average is 2 mis-picks a shift, but about 1 shift in 7 will have
+          4 or more. Under this model that's just normal variation, not a sign something broke.
+        </p>
+
+        <div class="controls">
+          <div class="slider">
+            <div class="slider-head">
+              <label for="shift-orders">Orders shipped this shift (n)</label>
+              <output id="shift-orders-value" for="shift-orders"></output>
+            </div>
+            <input type="range" id="shift-orders" min="50" max="1000" step="10" value="400" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="shift-rate">Chance a single order is mis-picked (p)</label>
+              <output id="shift-rate-value" for="shift-rate"></output>
+            </div>
+            <!-- tenths of a percent: 1 = 0.1% -->
+            <input type="range" id="shift-rate" min="1" max="30" step="1" value="5" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="shift-limit">Alert if mis-picks go above (k)</label>
+              <output id="shift-limit-value" for="shift-limit"></output>
+            </div>
+            <input type="range" id="shift-limit" min="0" max="15" step="1" value="3" />
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="shift-mean"></div>
+            <div class="stat-label">Expected mis-picks</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="shift-sd"></div>
+            <div class="stat-label">Standard deviation</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="shift-ok"></div>
+            <div class="stat-label">Chance of k or fewer</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="shift-alert"></div>
+            <div class="stat-label">Chance of an alert</div>
+          </div>
+        </div>
+
+        <figure class="chart" id="shift-chart"></figure>
+      </section>
+
+      <!-- Section 3: scanner flags -->
+      <section class="card" aria-labelledby="scan-title">
+        <h2 id="scan-title">3. The scanner flagged an order. Is it actually wrong?</h2>
+        <p class="tag">Conditional probability, Bayes' theorem, independence · Sections 2.4, 2.5</p>
+        <p>
+          This is the one that tripped me up. The scanner catches most real errors, but it also flags some orders that are
+          fine. Real errors are rare, so a lot of the flags end up being false alarms. Bayes' rule gives the chance that a
+          flagged order is really wrong.
+        </p>
+        <p class="formula">
+          <code>P(error | flag) = P(flag | error)·P(error) / [ P(flag | error)·P(error) + P(flag | ok)·P(ok) ]</code>
+        </p>
+        <p>
+          With the defaults that's only about 19%. If the order gets scanned a second time and the two scans are
+          independent, a second flag pushes it up to about 92%. That's a pretty good argument for a quick re-scan before
+          anyone tears an order apart.
+        </p>
+
+        <div class="controls">
+          <div class="slider">
+            <div class="slider-head">
+              <label for="scan-base">Orders that are actually wrong</label>
+              <output id="scan-base-value" for="scan-base"></output>
+            </div>
+            <input type="range" id="scan-base" min="1" max="50" step="1" value="5" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="scan-sens">Scanner catches a real error (sensitivity)</label>
+              <output id="scan-sens-value" for="scan-sens"></output>
+            </div>
+            <input type="range" id="scan-sens" min="800" max="999" step="1" value="950" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="scan-fa">Scanner flags a good order (false alarm rate)</label>
+              <output id="scan-fa-value" for="scan-fa"></output>
+            </div>
+            <input type="range" id="scan-fa" min="5" max="100" step="1" value="20" />
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="scan-pflag"></div>
+            <div class="stat-label">Orders that get flagged</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="scan-post"></div>
+            <div class="stat-label">Flagged order is really wrong</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="scan-post2"></div>
+            <div class="stat-label">Flagged on two independent scans</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="scan-miss"></div>
+            <div class="stat-label">Not flagged but still wrong</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="counts">
+            <caption>Out of 10,000 orders</caption>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Flagged</th>
+                <th scope="col">Not flagged</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Actually wrong</th>
+                <td class="cell-good" id="t-wrong-flag"></td>
+                <td id="t-wrong-clear"></td>
+                <td id="t-wrong-total"></td>
+              </tr>
+              <tr>
+                <th scope="row">Actually fine</th>
+                <td class="cell-bad" id="t-fine-flag"></td>
+                <td id="t-fine-clear"></td>
+                <td id="t-fine-total"></td>
+              </tr>
+              <tr class="total-row">
+                <th scope="row">Total</th>
+                <td id="t-all-flag"></td>
+                <td id="t-all-clear"></td>
+                <td id="t-all-total"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          The independence assumption is doing a lot of work here. If the same smudged label fools the scanner both times,
+          the second scan isn't really independent and 92% is too optimistic.
+        </p>
+      </section>
+
+      <!-- Section 4: conveyor jams -->
+      <section class="card" aria-labelledby="jam-title">
+        <h2 id="jam-title">4. How long until the conveyor jams?</h2>
+        <p class="tag">Exponential distribution, CDF and expected value · Sections 4.2, 4.4</p>
+        <p>
+          If jams happen at a steady average rate of λ per hour, and one jam doesn't make the next one more or less likely,
+          then the time between jams is exponential.
+        </p>
+        <p class="formula"><code>f(x) = λe^(−λx)      P(X ≤ t) = 1 − e^(−λt)      E(X) = 1/λ</code></p>
+        <p>
+          The shaded area is the chance of a jam inside your time window. The exponential is memoryless, so if the line has
+          already run for an hour without a jam, the odds for the next two hours are exactly what they were at the start.
+          Real conveyors wear out, so they probably don't work like that, but it's a decent first model. Also notice the
+          median is shorter than the mean. A few long quiet stretches pull the average up.
+        </p>
+
+        <div class="controls">
+          <div class="slider">
+            <div class="slider-head">
+              <label for="jam-rate">Average jams per hour (λ)</label>
+              <output id="jam-rate-value" for="jam-rate"></output>
+            </div>
+            <!-- twentieths: 1 = 0.05 jams per hour -->
+            <input type="range" id="jam-rate" min="1" max="40" step="1" value="8" />
+          </div>
+          <div class="slider">
+            <div class="slider-head">
+              <label for="jam-window">Time window (t, hours)</label>
+              <output id="jam-window-value" for="jam-window"></output>
+            </div>
+            <!-- quarter hours: 1 = 0.25 h -->
+            <input type="range" id="jam-window" min="1" max="32" step="1" value="8" />
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="jam-clean"></div>
+            <div class="stat-label">Chance of a clean run for t hours</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="jam-any"></div>
+            <div class="stat-label">Chance of at least one jam</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="jam-mean"></div>
+            <div class="stat-label">Mean time between jams</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="jam-median"></div>
+            <div class="stat-label">Median time between jams</div>
+          </div>
+        </div>
+
+        <figure class="chart" id="jam-chart"></figure>
+      </section>
+
+      <!-- Section 5: assumptions -->
+      <section class="card" aria-labelledby="assume-title">
+        <h2 id="assume-title">What this page assumes</h2>
+        <ul class="assumptions">
+          <li>
+            Mis-picks, scanner results and jams are all independent of each other. In a real warehouse they probably aren't.
+            A rushed shift makes more mis-picks and the scanner is more likely to see a bad label.
+          </li>
+          <li>Error rates are constant across the shift. In reality people get tired and the last hour is usually worse.</li>
+          <li>The pallet audit picks cartons at random. Auditors tend to grab the ones on top.</li>
+          <li>Every number on the page is illustrative. No real or personal data is collected or stored.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <p>Ali F. · IMSE 317, Engineering Probability and Statistics · University of Michigan-Dearborn, Fall 2026</p>
+        <p>Course sections used: 2.4, 2.5, 3.3, 3.4, 3.5, 4.2, 4.4</p>
+      </footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
